@@ -118,13 +118,15 @@ const TopBar = () => {
 
           {/* Right cluster — mobile: install, search, profile, settings (rightmost) */}
           <div className="flex items-center gap-1 flex-shrink-0">
-            <Link
-              to="/download-app"
+            <a
+              href="https://bingapps.lovable.app"
+              target="_blank"
+              rel="noopener noreferrer"
               className="md:hidden inline-flex items-center gap-1 rounded-sm bg-primary px-2 py-1 text-[10px] font-bold uppercase text-primary-foreground"
               aria-label="Download BingBloom app"
             >
               <Download className="h-3 w-3" /> Download App
-            </Link>
+            </a>
             <a
               href="https://whatsapp.com/channel/0029VbD2CdHEwEjtJ5Utbo2n"
               target="_blank"
@@ -134,13 +136,15 @@ const TopBar = () => {
             >
               <WhatsAppIcon className="h-3.5 w-3.5" />
             </a>
-            <Link
-              to="/download-app"
+            <a
+              href="https://bingapps.lovable.app"
+              target="_blank"
+              rel="noopener noreferrer"
               className="hidden md:inline-flex items-center gap-1.5 rounded-sm border border-border bg-secondary px-3 py-2 text-[12px] font-semibold text-foreground hover:border-primary"
               aria-label="Download BingBloom app on desktop"
             >
               <Download className="h-3.5 w-3.5" /> Download App
-            </Link>
+            </a>
             <a
               href="https://whatsapp.com/channel/0029VbD2CdHEwEjtJ5Utbo2n"
               target="_blank"
