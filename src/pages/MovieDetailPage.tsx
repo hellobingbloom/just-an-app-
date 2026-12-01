@@ -6,7 +6,8 @@ import { toggleMyList, isInMyList } from "@/hooks/useMyList";
 import AppLayout from "@/components/AppLayout";
 import SEO from "@/components/SEO";
 import TmdbRow from "@/components/TmdbRow";
-import TrailerModal from "@/components/TrailerModal";
+import TrailerBackground from "@/components/TrailerBackground";
+import ReleaseCountdown from "@/components/ReleaseCountdown";
 import { useMovieDetail, useMovieSimilar, useMovieRecommendations, useTrendingMovies, usePopularMovies, useTopRatedMovies } from "@/hooks/useTmdb";
 import { img } from "@/lib/tmdb";
 import DownloadButton from "@/components/DownloadButton";
@@ -23,7 +24,6 @@ const MovieDetailPage = () => {
   const trending = useTrendingMovies();
   const popular = usePopularMovies();
   const topRated = useTopRatedMovies();
-  const [trailerKey, setTrailerKey] = useState<string | null>(null);
   const [inList, setInList] = useState(false);
 
   useEffect(() => {
@@ -72,8 +72,6 @@ const MovieDetailPage = () => {
   const poster = img(data.poster_path, "w500");
   const cast = (data.credits?.cast || []).slice(0, 15);
   const recs = data.recommendations?.results || [];
-  const trailer = (data.videos?.results || []).find((v: any) => v.type === "Trailer" && v.site === "YouTube") ||
-    (data.videos?.results || []).find((v: any) => v.site === "YouTube");
   const runtime = data.runtime ? `${Math.floor(data.runtime / 60)}h ${data.runtime % 60}m` : null;
   const year = (data.release_date || "").slice(0, 4);
   const director = (data.credits?.crew || []).find((c: any) => c.job === "Director")?.name;
@@ -102,7 +100,7 @@ const MovieDetailPage = () => {
           <Banner468Ad />
         </div>
         <div className="relative w-full h-[55vh] md:h-[70vh]">
-          {backdrop && <img src={backdrop} alt={data.title} className="absolute inset-0 w-full h-full object-cover" />}
+          <TrailerBackground image={backdrop} title={data.title} />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-r from-background/85 via-transparent to-background/40" />
           <Link to="/home" className="absolute top-4 left-4 z-30 p-2 bg-black/50 rounded-full hover:bg-black/80 transition-colors backdrop-blur-md">
@@ -139,6 +137,12 @@ const MovieDetailPage = () => {
                 ))}
               </div>
               <p className="text-xs md:text-sm text-foreground/80 leading-relaxed mb-5 max-w-3xl">{data.overview}</p>
+
+              <ReleaseCountdown
+                title={data.title}
+                releaseDate={data.release_date}
+                poster={poster}
+              />
 
               {/* Adsterra render-safe slot: visible, fixed-size 300x250 iframe that counts as an impression. */}
               <div className="mb-4 max-w-3xl">
@@ -227,7 +231,6 @@ const MovieDetailPage = () => {
         </div>
       </div>
 
-      <TrailerModal videoKey={trailerKey} onClose={() => setTrailerKey(null)} />
     </AppLayout>
   );
 };

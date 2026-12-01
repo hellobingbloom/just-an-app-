@@ -16,14 +16,14 @@ const ContentCard = ({ video, progress, variant = "poster" }: ContentCardProps) 
   return (
     <Link
       to={`/watch/${video.id}`}
-      className="block flex-shrink-0 snap-start relative rounded-lg overflow-hidden group card-hover"
+      className="group relative block flex-shrink-0 snap-start overflow-hidden rounded-xl border border-border/70 bg-card shadow-[0_8px_24px_rgba(0,0,0,.14)] transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_14px_30px_rgba(0,0,0,.22)]"
       style={{ width: widthStyle, minWidth: widthStyle }}
     >
-      <div className={`${aspectClass} bg-card relative overflow-hidden rounded-lg`}>
+      <div className={`${aspectClass} relative overflow-hidden bg-card`}>
         <img
           src={video.thumbnail}
           alt={video.title}
-          className="w-full h-full object-cover"
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]"
           loading="lazy"
         />
 

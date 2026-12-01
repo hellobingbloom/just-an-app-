@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Play, Info, Star } from "lucide-react";
 import { TmdbItem, img } from "@/lib/tmdb";
 import { useTrendingMovies } from "@/hooks/useTmdb";
+import TrailerBackground from "@/components/TrailerBackground";
 
 interface TmdbHeroProps {
   item?: TmdbItem;
@@ -16,7 +17,7 @@ const FADE_OUT = 1400; // ms fade out before next
 
 const TmdbHero = ({ isLoading }: TmdbHeroProps) => {
   const { data } = useTrendingMovies();
-  const slides = (data || []).slice(0, 5);
+  const slides = (data || []).slice(0, 5).map((item) => ({ item }));
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<"in" | "buttons" | "out">("in");
 
@@ -29,11 +30,12 @@ const TmdbHero = ({ isLoading }: TmdbHeroProps) => {
     return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
   }, [index, slides.length]);
 
-  if (isLoading || slides.length === 0) {
+  if (isLoading || !data?.length || slides.length === 0) {
     return <div className="relative w-full h-[48vh] sm:h-[60vh] md:h-[76vh] bg-card animate-pulse" />;
   }
 
-  const item = slides[index];
+  const slide = slides[index];
+  const item = slide.item;
   const backdrop = img(item.backdrop_path, "original") || img(item.poster_path, "original");
   const year = (item.release_date || item.first_air_date || "").slice(0, 4);
   const fadeImg = phase === "out" ? "opacity-0" : "opacity-100";
@@ -41,17 +43,13 @@ const TmdbHero = ({ isLoading }: TmdbHeroProps) => {
 
   return (
     <section className="relative w-full h-[48vh] sm:h-[60vh] md:h-[76vh] min-h-[360px] overflow-hidden">
-      <img
+      <div
         key={item.id}
-        src={backdrop}
-        alt={item.title}
-        width={1920}
-        height={1080}
-        fetchPriority="high"
-        decoding="async"
         style={{ transitionDuration: phase === "out" ? `${FADE_OUT}ms` : "1800ms" }}
-        className={`absolute inset-0 w-full h-full object-cover transition-opacity ease-out ${fadeImg}`}
-      />
+        className={`absolute inset-0 transition-opacity ease-out ${fadeImg}`}
+      >
+        <TrailerBackground image={backdrop} title={item.title} />
+      </div>
       <div className="absolute inset-0 bg-gradient-to-t from-background via-background/25 to-background/10" />
       <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/30 to-transparent" />
 

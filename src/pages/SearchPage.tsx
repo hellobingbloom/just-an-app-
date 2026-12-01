@@ -10,8 +10,6 @@ import InlineAdRow from "@/components/InlineAdRow";
 import { BRAND_PROVIDER_MAP } from "@/components/StreamingBrandsRow";
 
 import {
-  searchMovies,
-  searchTv,
   searchMulti,
   discoverMovies,
   discoverTv,
@@ -22,6 +20,7 @@ import {
   type DiscoverParams,
 } from "@/lib/tmdb";
 import { trackSearch } from "@/lib/analytics";
+import { recordPersonalizedSearch } from "@/lib/personalization";
 
 type ResultItem = TmdbItem & { _type: "movie" | "tv"; _bucket: FilterKey };
 type FilterKey = "all" | "movies" | "series" | "anime" | "animation";
@@ -197,6 +196,10 @@ const SearchPage = () => {
 
   const debouncedQuery = useDebounced(query, 220);
 
+  useEffect(() => {
+    if (searchQuery.trim()) recordPersonalizedSearch(searchQuery);
+  }, [searchQuery]);
+
   // Live suggestions (YouTube-style) while typing
   const { data: liveSuggest = [] } = useQuery({
     queryKey: ["search-live", debouncedQuery],
@@ -226,37 +229,28 @@ const SearchPage = () => {
       // When searching by text, also look up people so that queries like
       // "Tom Hanks" or "Zendaya" return that actor's filmography.
       const q = searchQuery.trim();
-      const [movies, tv, personFilmography] = await Promise.all([
-        q ? searchMovies(searchQuery) : discoverMovies(discoverArgs),
-        q ? searchTv(searchQuery) : discoverTv(discoverArgs),
+      const [mixedResults, movies, tv, personFilmography] = await Promise.all([
+        q ? searchMulti(q) : Promise.resolve<TmdbItem[]>([]),
+        q ? Promise.resolve<TmdbItem[]>([]) : discoverMovies(discoverArgs),
+        q ? Promise.resolve<TmdbItem[]>([]) : discoverTv(discoverArgs),
         q ? fetchPersonFilmography(q) : Promise.resolve<{ movies: TmdbItem[]; tv: TmdbItem[] }>({ movies: [], tv: [] }),
       ]);
-      // Merge person credits into their respective buckets, deduped by id.
+      // Keep TMDB's mixed-search relevance order; ratings alone bury close title matches.
+      const orderedResults = q
+        ? [...mixedResults.filter((item) => item.media_type === "movie" || item.media_type === "tv"), ...personFilmography.movies, ...personFilmography.tv]
+        : [...movies.map((item) => ({ ...item, media_type: "movie" as const })), ...tv.map((item) => ({ ...item, media_type: "tv" as const }))];
       const seen = new Set<string>();
-      const dedup = (list: TmdbItem[], t: "movie" | "tv") =>
-        list.filter((x) => {
-          const k = `${t}-${x.id}`;
-          if (seen.has(k)) return false;
-          seen.add(k);
-          return true;
-        });
-      const mergedMovies = dedup([...movies, ...personFilmography.movies], "movie");
-      const mergedTv = dedup([...tv, ...personFilmography.tv], "tv");
-      const decorated: ResultItem[] = [
-        ...mergedMovies.map((m) => {
-          let bucket: FilterKey = "movies";
-          if (isAnime(m)) bucket = "anime";
-          else if (isAnimation(m)) bucket = "animation";
-          return { ...m, _type: "movie" as const, _bucket: bucket };
-        }),
-        ...mergedTv.map((t) => {
-          let bucket: FilterKey = "series";
-          if (isAnime(t)) bucket = "anime";
-          else if (isAnimation(t)) bucket = "animation";
-          return { ...t, _type: "tv" as const, _bucket: bucket };
-        }),
-      ];
-      return decorated.sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0));
+      const decorated: ResultItem[] = orderedResults.flatMap((item) => {
+        const type = item.media_type === "tv" || (!item.media_type && item.first_air_date) ? "tv" : "movie";
+        const key = `${type}-${item.id}`;
+        if (seen.has(key)) return [];
+        seen.add(key);
+        let bucket: FilterKey = type === "tv" ? "series" : "movies";
+        if (isAnime(item)) bucket = "anime";
+        else if (isAnimation(item)) bucket = "animation";
+        return [{ ...item, _type: type, _bucket: bucket }];
+      });
+      return decorated;
     },
     staleTime: 1000 * 60 * 10,
   });
@@ -307,6 +301,7 @@ const SearchPage = () => {
 
   const pickSuggestion = (item: any) => {
     const t = item.media_type === "tv" ? "tv" : "movie";
+    recordPersonalizedSearch(query);
     navigate(t === "tv" ? `/tv/${item.id}` : `/movie/${item.id}`);
     setSuggestOpen(false);
   };

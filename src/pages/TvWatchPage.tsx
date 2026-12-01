@@ -13,6 +13,95 @@ import Footer from "@/components/Footer";
 import { useTvDetail, useTvSeason, useTrendingTv, usePopularTv, useTopRatedTv } from "@/hooks/useTmdb";
 import { img } from "@/lib/tmdb";
 import { recordContinue } from "@/components/TmdbContinueRow";
+import { recordPersonalizedWatch } from "@/lib/personalization";
+
+interface SeasonOption {
+  id: number;
+  season_number: number;
+  episode_count: number;
+}
+
+interface EpisodeOption {
+  id: number;
+  episode_number: number;
+  name?: string;
+  still_path: string | null;
+}
+
+const EpisodePicker = ({
+  seriesId,
+  seasons,
+  episodes,
+  loading,
+  activeSeason,
+  currentSeason,
+  currentEpisode,
+  onSeasonChange,
+}: {
+  seriesId: number;
+  seasons: SeasonOption[];
+  episodes: EpisodeOption[];
+  loading: boolean;
+  activeSeason: number;
+  currentSeason: number;
+  currentEpisode: number;
+  onSeasonChange: (season: number) => void;
+}) => (
+  <section className="min-w-0">
+    <div className="flex items-center justify-between gap-2 mb-2">
+      <h3 className="text-[12px] font-semibold text-foreground">Episodes</h3>
+      {seasons.length > 0 && (
+        <div className="relative shrink-0">
+          <select
+            aria-label="Season"
+            value={activeSeason}
+            onChange={(event) => onSeasonChange(Number(event.target.value))}
+            className="appearance-none bg-muted text-foreground text-[11px] pl-3 pr-7 py-1.5 rounded-lg border border-border"
+          >
+            {seasons.map((item) => (
+              <option key={item.id} value={item.season_number} className="bg-background">
+                Season {item.season_number}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="w-3 h-3 text-foreground/70 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+        </div>
+      )}
+    </div>
+    <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1 md:flex-col md:max-h-[420px] md:overflow-y-auto">
+      {loading
+        ? Array.from({ length: 6 }).map((_, index) => (
+            <div key={index} className="flex-shrink-0 w-[116px] aspect-video md:flex md:w-full md:h-[68px] md:aspect-auto md:items-center md:gap-2 md:p-1.5 bg-muted rounded-md animate-pulse" />
+          ))
+        : episodes.map((item) => {
+            const isPlaying = activeSeason === currentSeason && item.episode_number === currentEpisode;
+            return (
+              <Link
+                key={item.id}
+                to={`/watch/tv/${seriesId}/${activeSeason}/${item.episode_number}`}
+                aria-label={`Play episode ${item.episode_number}${item.name ? `: ${item.name}` : ""}`}
+                className={`relative flex-shrink-0 w-[116px] overflow-hidden rounded-md bg-muted md:flex md:w-full md:h-[68px] md:items-center md:gap-2 md:p-1.5 ${isPlaying ? "neon-playing" : "border border-border"}`}
+              >
+                <div className="relative aspect-video w-full overflow-hidden bg-foreground/5 md:h-full md:w-[96px] md:flex-none">
+                  {item.still_path && (
+                    <img src={img(item.still_path, "w300")} alt="" loading="lazy" className="w-full h-full object-cover" />
+                  )}
+                  {isPlaying && (
+                    <span className="absolute bottom-1 right-1 grid place-items-center w-4 h-4 rounded-full bg-primary">
+                      <Check className="w-2.5 h-2.5 text-foreground" strokeWidth={3} />
+                    </span>
+                  )}
+                </div>
+                <div className="min-w-0 px-1.5 py-1 md:flex-1 md:px-0 md:py-0">
+                  <p className="truncate text-[10px] font-semibold text-foreground md:text-[11px]">Episode {item.episode_number}</p>
+                  {item.name && <p className="truncate text-[9px] text-muted-foreground md:text-[10px]">{item.name}</p>}
+                </div>
+              </Link>
+            );
+          })}
+    </div>
+  </section>
+);
 
 const TvWatchPage = () => {
   const { tmdbId, season, episode } = useParams<{ tmdbId: string; season: string; episode: string }>();
@@ -35,6 +124,7 @@ const TvWatchPage = () => {
 
   useEffect(() => {
     if (data) {
+      recordPersonalizedWatch({ id: data.id, type: "tv", title: data.name });
       recordContinue({
         id: data.id, type: "tv", title: data.name,
         poster_path: data.poster_path, backdrop_path: data.backdrop_path,
@@ -63,9 +153,6 @@ const TvWatchPage = () => {
         <div className="md:grid md:grid-cols-[150px_minmax(0,1fr)_220px] xl:grid-cols-[190px_minmax(0,1fr)_300px] md:gap-4 xl:gap-6 md:px-4 md:pt-5">
           <DesktopWatchAds />
           <div className="min-w-0">
-            <div className="px-3 pt-2 pb-1.5 md:hidden">
-              <Banner468Ad label={false} />
-            </div>
             <div className="w-full">
               {(() => {
                 const eps = seasonQuery.data?.episodes || [];
@@ -94,59 +181,29 @@ const TvWatchPage = () => {
 
             {data && (
               <div className="px-4 pb-4 md:px-0">
-                <div className="flex items-start justify-between gap-3 pt-3 flex-wrap">
+                <div className="pt-3">
                   <div className="min-w-0">
                     <h2 className="text-base font-bold text-foreground tracking-normal">{data.name}</h2>
                     <p className="text-[10.5px] text-muted-foreground mt-0.5">Season {seasonNum} · Episode {episodeNum}</p>
                   </div>
-                  {seasons.length > 0 && (
-                    <div className="relative">
-                      <select
-                        value={activeSeason}
-                        onChange={(e) => setActiveSeason(Number(e.target.value))}
-                        className="appearance-none bg-muted text-foreground text-[11px] pl-3 pr-7 py-1.5 rounded-lg border border-border"
-                      >
-                        {seasons.map((s: any) => (
-                          <option key={s.id} value={s.season_number} className="bg-background">
-                            Season {s.season_number}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="w-3 h-3 text-foreground/70 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    </div>
-                  )}
                 </div>
 
-                {/* Episodes stay beneath the title; recommendations occupy the desktop sidebar. */}
-                <section className="mt-4">
-                  <h3 className="text-[12px] font-semibold text-foreground mb-2">Episodes</h3>
-                  <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1 -mx-4 px-4">
-                    {seasonQuery.isLoading
-                      ? Array.from({ length: 6 }).map((_, i) => (
-                          <div key={i} className="flex-shrink-0 w-[110px] h-[68px] bg-muted rounded-lg animate-pulse" />
-                        ))
-                      : (seasonQuery.data?.episodes || []).map((ep: any) => {
-                          const isPlaying = activeSeason === seasonNum && ep.episode_number === episodeNum;
-                          return (
-                            <Link
-                              key={ep.id}
-                              to={`/watch/tv/${data.id}/${activeSeason}/${ep.episode_number}`}
-                              className={`relative flex-shrink-0 w-[110px] aspect-video rounded-lg overflow-hidden bg-muted ${isPlaying ? "neon-playing" : "border border-border"}`}
-                            >
-                              {ep.still_path && (
-                                <img src={img(ep.still_path, "w300")} alt={ep.name} loading="lazy" className="w-full h-full object-cover" />
-                              )}
-                              <span className="absolute top-1 left-1 text-[9px] font-extrabold text-foreground">E{ep.episode_number}</span>
-                              {isPlaying && (
-                                <span className="absolute bottom-1 right-1 grid place-items-center w-4 h-4 rounded-full bg-primary">
-                                  <Check className="w-2.5 h-2.5 text-foreground" strokeWidth={3} />
-                                </span>
-                              )}
-                            </Link>
-                          );
-                        })}
-                  </div>
-                </section>
+                <div className="mt-4 md:hidden">
+                  <EpisodePicker
+                    seriesId={data.id}
+                    seasons={seasons}
+                    episodes={seasonQuery.data?.episodes || []}
+                    loading={seasonQuery.isLoading}
+                    activeSeason={activeSeason}
+                    currentSeason={seasonNum}
+                    currentEpisode={episodeNum}
+                    onSeasonChange={setActiveSeason}
+                  />
+                </div>
+
+                <div className="px-3 pt-3 pb-1.5 -mx-4 md:hidden">
+                  <Banner468Ad label={false} />
+                </div>
 
                 {data.overview && (
                   <section className="mt-4">
@@ -187,7 +244,22 @@ const TvWatchPage = () => {
             )}
           </div>
 
-          <div className="hidden md:block min-w-0 space-y-3"><Banner468Ad label={false} /><WatchRecommendations items={popular.data || trending.data || []} type="tv" /></div>
+          <div className="hidden md:block min-w-0 space-y-3">
+            {data && (
+              <EpisodePicker
+                seriesId={data.id}
+                seasons={seasons}
+                episodes={seasonQuery.data?.episodes || []}
+                loading={seasonQuery.isLoading}
+                activeSeason={activeSeason}
+                currentSeason={seasonNum}
+                currentEpisode={episodeNum}
+                onSeasonChange={setActiveSeason}
+              />
+            )}
+            <Banner468Ad label={false} />
+            <WatchRecommendations items={popular.data || trending.data || []} type="tv" />
+          </div>
         </div>
       </div>
       <Footer />

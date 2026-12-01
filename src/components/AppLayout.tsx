@@ -5,6 +5,7 @@ import BottomNav from "./BottomNav";
 import Footer from "./Footer";
 import InlineAdRow from "./InlineAdRow";
 import ExternalSiteNotice from "./ExternalSiteNotice";
+import HolidayDecor from "./HolidayDecor";
 
 
 
@@ -20,7 +21,7 @@ const NO_END_AD = [
   "/help", "/jobs", "/terms", "/contact", "/only-on-bingbloom",
   "/redeem", "/privacy", "/speed-test", "/ad-choices", "/media",
   "/gift-cards", "/cookie-preferences", "/legal-guarantee", "/follow-us",
-  "/install", "/search", "/download-app",
+  "/install", "/search", "/download-app", "/download-apk",
 ];
 
 const AppLayout = ({ children, hideNav, hideFooter }: AppLayoutProps) => {
@@ -39,7 +40,8 @@ const AppLayout = ({ children, hideNav, hideFooter }: AppLayoutProps) => {
   const isLiveTv = pathname.startsWith("/live-tv");
 
   return (
-    <div className="min-h-screen bg-bingbloom-app">
+    <div className="relative min-h-screen bg-bingbloom-app">
+      <HolidayDecor />
       <TopBar />
       <div className="pt-12 md:pt-[72px]" />
       <main className="pb-20 md:pb-0 w-full">

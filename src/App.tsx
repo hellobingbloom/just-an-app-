@@ -13,8 +13,6 @@ import MaintenanceNotice from "@/components/MaintenanceNotice";
 import RouteAnalytics from "@/components/RouteAnalytics";
 
 import HomePage from "./pages/HomePage";
-import AuthPage from "./pages/AuthPage";
-import ResetPasswordPage from "./pages/ResetPasswordPage";
 import FollowUsPage from "./pages/FollowUsPage";
 import MoviesPage from "./pages/MoviesPage";
 import TVPage from "./pages/TVPage";
@@ -42,7 +40,6 @@ import DocumentaryPage from "./pages/DocumentaryPage";
 
 import MyDownloadsPage from "./pages/MyDownloadsPage";
 import DownloadPage from "./pages/DownloadPage";
-import DownloadOptionsPage from "./pages/DownloadOptionsPage";
 import InstallAppPage from "./pages/InstallAppPage";
 import DownloadApkPage from "./pages/DownloadApkPage";
 import Contact from "./pages/Contact";
@@ -142,10 +139,10 @@ const App = () => {
         
         <Routes>
           <Route path="/welcome" element={<Navigate to="/home" replace />} />
-          <Route path="/signin" element={<AuthPage initialMode="signin" />} />
-          <Route path="/register" element={<AuthPage initialMode="signup" />} />
-          <Route path="/auth" element={<AuthPage />} />
-          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/signin" element={<Navigate to="/home" replace />} />
+          <Route path="/register" element={<Navigate to="/home" replace />} />
+          <Route path="/auth" element={<Navigate to="/home" replace />} />
+          <Route path="/reset-password" element={<Navigate to="/home" replace />} />
           <Route path="/onboarding/phone" element={<Navigate to="/home" replace />} />
           <Route path="/onboarding/genres" element={<Navigate to="/home" replace />} />
           <Route path="/onboarding/titles" element={<Navigate to="/home" replace />} />
@@ -187,7 +184,7 @@ const App = () => {
           <Route path="/downloads" element={<Navigate to="/my-downloads" replace />} />
           <Route path="/download/:mediaType/:id" element={<DownloadPage />} />
           <Route path="/download/:mediaType/:id/:s/:e" element={<DownloadPage />} />
-          <Route path="/download-app" element={<DownloadOptionsPage />} />
+          <Route path="/download-app" element={<DownloadApkPage />} />
           <Route path="/install" element={<InstallAppPage />} />
           <Route path="/download-apk" element={<DownloadApkPage />} />
           <Route path="/contact" element={<Contact />} />

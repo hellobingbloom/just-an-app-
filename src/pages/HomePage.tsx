@@ -1,8 +1,10 @@
+import { useQuery } from "@tanstack/react-query";
 import AppLayout from "@/components/AppLayout";
 import SEO from "@/components/SEO";
 import TmdbHero from "@/components/TmdbHero";
 import TmdbRow from "@/components/TmdbRow";
 import TmdbContinueRow from "@/components/TmdbContinueRow";
+import PersonalizedHomeRows from "@/components/PersonalizedHomeRows";
 import CategoryChips from "@/components/CategoryChips";
 import InlineAdRow from "@/components/InlineAdRow";
 import StreamingBrandsRow from "@/components/StreamingBrandsRow";
@@ -25,7 +27,7 @@ import {
   useDocumentaryMovies,
   useDocumentaryTv,
 } from "@/hooks/useTmdb";
-import { GENRES } from "@/lib/tmdb";
+import { GENRES, searchMovies, searchTv } from "@/lib/tmdb";
 
 const HomePage = () => {
   const trendingMovies = useTrendingMovies();
@@ -49,6 +51,21 @@ const HomePage = () => {
   const scifi = useMoviesByGenre(GENRES.scifi);
   const romance = useMoviesByGenre(GENRES.romance);
   const thriller = useMoviesByGenre(GENRES.thriller);
+  const christmasMovies = useQuery({
+    queryKey: ["tmdb", "christmas", "movies"],
+    queryFn: () => searchMovies("Christmas"),
+    staleTime: 1000 * 60 * 60,
+  });
+  const christmasSpecials = useQuery({
+    queryKey: ["tmdb", "christmas", "specials"],
+    queryFn: async () => {
+      const [movies, shows] = await Promise.all([searchMovies("Christmas special"), searchTv("Christmas special")]);
+      return [...movies, ...shows].filter((item, index, items) =>
+        items.findIndex((candidate) => candidate.id === item.id) === index,
+      );
+    },
+    staleTime: 1000 * 60 * 60,
+  });
 
   const heroItem = trendingMovies.data?.[0];
 
@@ -83,10 +100,16 @@ const HomePage = () => {
       {/* Ad #1 */}
       <InlineAdRow count={4} />
 
+      <TmdbRow title="Christmas Movie Specials" items={christmasSpecials.data} isLoading={christmasSpecials.isLoading} type="movie" />
+      <TmdbRow title="Christmas Movies" items={christmasMovies.data} isLoading={christmasMovies.isLoading} type="movie" />
       <TmdbContinueRow />
+      <PersonalizedHomeRows placement="first" />
 
       <TmdbRow title="Popular Movies" items={popular.data} isLoading={popular.isLoading} type="movie" viewAll="/movies" />
       <TmdbRow title="Trending Movies" items={trendingMovies.data} isLoading={trendingMovies.isLoading} type="movie" viewAll="/movies" ranked />
+      <PersonalizedHomeRows placement="middle" />
+      <TmdbRow title="BingBloom Loved" items={topRated.data} isLoading={topRated.isLoading} type="movie" ranked />
+      <PersonalizedHomeRows placement="last" />
 
       {/* Ad #2 */}
       <InlineAdRow count={4} />
@@ -95,7 +118,6 @@ const HomePage = () => {
       <StreamingBrandsRow />
       <TmdbRow title="Now Playing" items={nowPlaying.data} isLoading={nowPlaying.isLoading} type="movie" />
       <TmdbRow title="Upcoming Releases" items={upcoming.data} isLoading={upcoming.isLoading} type="movie" />
-      <TmdbRow title="Top Rated Movies" items={topRated.data} isLoading={topRated.isLoading} type="movie" />
       <TmdbRow title="Popular TV Shows" items={popularTv.data} isLoading={popularTv.isLoading} type="tv" />
 
       {/* Ad #3 */}

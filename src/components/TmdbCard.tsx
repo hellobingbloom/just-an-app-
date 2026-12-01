@@ -25,10 +25,10 @@ const TmdbCard = ({ item, type, width, fill, rank }: TmdbCardProps) => {
   return (
     <Link
       to={to}
-      className={`group flex-shrink-0 snap-start ${sizingClass}`}
+      className={`group flex-shrink-0 snap-start rounded-xl ${sizingClass}`}
       style={inlineStyle}
     >
-      <div className="aspect-[2/3] overflow-hidden relative bg-surface-2 ring-1 ring-border/60 transition duration-300 group-hover:-translate-y-1 group-hover:ring-primary/70">
+      <div className="relative aspect-[2/3] overflow-hidden rounded-xl border border-border/70 bg-surface-2 shadow-[0_8px_24px_rgba(0,0,0,.14)] transition duration-300 group-hover:-translate-y-1 group-hover:border-primary/40 group-hover:shadow-[0_14px_30px_rgba(0,0,0,.22)]">
         <img
           src={poster}
           alt={item.title}
@@ -41,11 +41,11 @@ const TmdbCard = ({ item, type, width, fill, rank }: TmdbCardProps) => {
           </span>
         </div>
         {item.vote_average > 0 && (
-          <div className="absolute top-1.5 left-1.5 bg-background/80 px-1.5 py-0.5 text-[9px] font-semibold text-foreground backdrop-blur-sm">
+          <div className="absolute top-1.5 left-1.5 rounded-full bg-background/85 px-1.5 py-0.5 text-[9px] font-semibold text-foreground shadow-sm backdrop-blur-sm">
             {item.vote_average.toFixed(1)}
           </div>
         )}
-        <div className="absolute top-1.5 right-1.5 bg-primary/90 px-1.5 py-0.5 text-[8px] font-bold uppercase text-primary-foreground">
+        <div className="absolute top-1.5 right-1.5 rounded-full bg-primary/90 px-1.5 py-0.5 text-[8px] font-bold uppercase text-primary-foreground shadow-sm">
           {mediaType === "tv" ? "TV" : "Movie"}
         </div>
         {rank !== undefined && (

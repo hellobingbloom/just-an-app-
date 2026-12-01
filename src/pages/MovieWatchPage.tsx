@@ -21,6 +21,7 @@ import {
 } from "@/hooks/useTmdb";
 import { img } from "@/lib/tmdb";
 import { recordContinue } from "@/components/TmdbContinueRow";
+import { recordPersonalizedWatch } from "@/lib/personalization";
 
 const MovieWatchPage = () => {
   const { tmdbId } = useParams<{ tmdbId: string }>();
@@ -38,6 +39,7 @@ const MovieWatchPage = () => {
 
   useEffect(() => {
     if (data) {
+      recordPersonalizedWatch({ id: data.id, type: "movie", title: data.title });
       recordContinue({
         id: data.id, type: "movie", title: data.title,
         poster_path: data.poster_path, backdrop_path: data.backdrop_path, progress: 5,

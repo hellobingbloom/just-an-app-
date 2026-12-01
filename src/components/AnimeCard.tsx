@@ -25,12 +25,12 @@ const AnimeCard = ({ video }: { video: NormalizedVideo }) => {
       className="block min-w-[100px] w-[100px] md:min-w-[130px] md:w-[130px] flex-shrink-0 snap-start cursor-pointer"
     >
       <motion.div
-        whileHover={{ scale: 1.04, y: -2 }}
+        whileHover={{ y: -2 }}
         transition={{ type: "spring", stiffness: 300, damping: 20 }}
-        className="relative rounded-md overflow-hidden group"
+        className="group relative overflow-hidden rounded-xl border border-border/70 bg-card shadow-[0_8px_24px_rgba(0,0,0,.14)] transition-shadow hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_14px_30px_rgba(0,0,0,.22)]"
       >
-        <div className="aspect-[3/4] bg-muted relative">
-          <img src={video.thumbnail} alt={video.title} className="w-full h-full object-cover" loading="lazy" />
+        <div className="relative aspect-[3/4] bg-muted">
+          <img src={video.thumbnail} alt={video.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]" loading="lazy" />
           {video.views && (
             <span className="absolute top-1 right-1 bg-primary/90 text-primary-foreground text-[8px] px-1.5 py-0.5 rounded-full font-bold flex items-center gap-0.5">
               <Star className="w-2 h-2 fill-current" />{video.views}
